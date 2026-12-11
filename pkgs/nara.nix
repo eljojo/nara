@@ -37,6 +37,19 @@ let
       npm run build
       # Generate API docs from Go source
       ${bash}/bin/bash ./scripts/gen-api-docs.sh
+      # Astro hashes absolute file paths into its output: scoped CSS class
+      # names for components outside the Astro root (Starlight, in the
+      # hoisted ./node_modules) and the uid of every hydrated island. Those
+      # paths contain the random sandbox build dir, so strip it to keep the
+      # output reproducible. --replace-fail flags an Astro upgrade that
+      # moves this code.
+      buildDir=$(pwd -P)
+      substituteInPlace node_modules/astro/dist/core/compile/compile.js \
+        --replace-fail 'return normalizedFilename;' \
+                       "return normalizedFilename.replace('$buildDir/', '/');"
+      substituteInPlace node_modules/astro/dist/runtime/server/render/component.js \
+        --replace-fail "\''${metadata.componentUrl}" \
+                       "\''${String(metadata.componentUrl).replace('$buildDir/', '/')}"
       ./node_modules/.bin/astro build --root docs --config astro.config.mjs
       mkdir -p nara-web/public/docs
       cp -r docs/dist/. nara-web/public/docs
@@ -60,6 +73,9 @@ buildGoModule {
   src = lib.cleanSource ../.;
   vendorHash = "sha256-ePnt6SUPosm8k5bwEHoqIhOlPciIVPTrc9MWXaLpiGs=";
   subPackages = [ "cmd/nara" ];
+  # Without DWARF the darwin linker sees no temp-dir paths, so the Mach-O
+  # LC_UUID it derives is the same on every build.
+  ldflags = [ "-w" ];
 
   preBuild = ''
     echo "Copying prebuilt web assets..."
