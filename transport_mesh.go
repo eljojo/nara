@@ -11,11 +11,19 @@ import (
 	"sync"
 
 	"github.com/sirupsen/logrus"
+	"tailscale.com/envknob"
 	"tailscale.com/ipn/store/mem"
 	"tailscale.com/tsnet"
 
 	"github.com/eljojo/nara/types"
 )
+
+// Tailscale asks the router to open a port (UPnP, NAT-PMP, PCP), and every nara
+// is its own Tailscale node, so each one kept searching the LAN for a router.
+// tsnet has no option for it, only this process-wide knob.
+func init() {
+	envknob.Setenv("TS_DISABLE_PORTMAPPER", "true")
+}
 
 // TsnetPeer represents a peer discovered from the tsnet Status API
 type TsnetPeer struct {
