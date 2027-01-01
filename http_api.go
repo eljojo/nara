@@ -185,6 +185,7 @@ func (network *Network) httpProfileJsonHandler(w http.ResponseWriter, r *http.Re
 		"event_store_by_service": eventStoreByService,
 		"event_store_total":      eventStoreTotal,
 		"event_store_critical":   eventStoreCritical,
+		"messages_seen":          status.MessagesSeen,
 		"recent_teases":          recentTeases,
 		"best_friends": map[string]interface{}{
 			"from": bestFrom,
@@ -244,6 +245,7 @@ func (network *Network) httpNaraeJsonHandler(w http.ResponseWriter, r *http.Requ
 			"event_store_total":      nara.Status.EventStoreTotal,
 			"event_store_by_service": nara.Status.EventStoreByService,
 			"event_store_critical":   nara.Status.EventStoreCritical,
+			"messages_seen":          nara.Status.MessagesSeen,
 			"Clout":                  cloutScores[nara.Name],
 		}
 		nara.mu.Unlock()

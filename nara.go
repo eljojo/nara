@@ -77,6 +77,7 @@ type NaraStatus struct {
 	StashStored         int                `json:"stash_stored,omitempty"`     // Number of stashes stored for others
 	StashBytes          int64              `json:"stash_bytes,omitempty"`      // Total bytes of stash data stored
 	StashConfidants     int                `json:"stash_confidants,omitempty"` // Number of confidants storing my stash
+	MessagesSeen        uint64             `json:"messages_seen,omitempty"`    // Monotonic count of peer messages seen
 	// remember to sync with setValuesFrom
 	// NOTE: Soul was removed - NEVER serialize private keys!
 }
@@ -292,4 +293,17 @@ func (ns *NaraStatus) setValuesFrom(other NaraStatus) {
 	if other.TransportMode != "" {
 		ns.TransportMode = other.TransportMode
 	}
+	if other.MessagesSeen > ns.MessagesSeen {
+		ns.MessagesSeen = other.MessagesSeen
+	}
+}
+
+// recordMessageSeen monotonically increments this nara's MessagesSeen counter.
+func (network *Network) recordMessageSeen() {
+	if network == nil || network.local == nil || network.local.Me == nil {
+		return
+	}
+	network.local.Me.mu.Lock()
+	network.local.Me.Status.MessagesSeen++
+	network.local.Me.mu.Unlock()
 }

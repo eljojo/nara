@@ -72,6 +72,7 @@ func (network *Network) heyThereHandler(client mqtt.Client, msg mqtt.Message) {
 	}
 
 	fromName := event.HeyThere.From
+	network.recordMessageSeen()
 	logrus.Debugf("📦 hey-there: received from %s (I am %s)", fromName, network.meName())
 	select {
 	case network.heyThereInbox <- event:
@@ -95,6 +96,7 @@ func (network *Network) stashRefreshHandler(client mqtt.Client, msg mqtt.Message
 		return
 	}
 
+	network.recordMessageSeen()
 	logrus.Debugf("📦 stash-refresh request from %s", fromName)
 }
 
@@ -110,6 +112,7 @@ func (network *Network) howdyHandler(client mqtt.Client, msg mqtt.Message) {
 		return
 	}
 
+	network.recordMessageSeen()
 	network.howdyInbox <- *howdy
 }
 
@@ -128,6 +131,7 @@ func (network *Network) chauHandler(client mqtt.Client, msg mqtt.Message) {
 		return
 	}
 
+	network.recordMessageSeen()
 	network.chauInbox <- event
 }
 
@@ -147,6 +151,7 @@ func (network *Network) socialHandler(client mqtt.Client, msg mqtt.Message) {
 		return
 	}
 
+	network.recordMessageSeen()
 	network.socialInbox <- syncEvent
 }
 
@@ -162,6 +167,7 @@ func (network *Network) ledgerRequestHandler(client mqtt.Client, msg mqtt.Messag
 		return
 	}
 
+	network.recordMessageSeen()
 	network.ledgerRequestInbox <- req
 }
 
@@ -177,6 +183,7 @@ func (network *Network) ledgerResponseHandler(client mqtt.Client, msg mqtt.Messa
 		return
 	}
 
+	network.recordMessageSeen()
 	network.ledgerResponseInbox <- resp
 }
 
@@ -197,6 +204,7 @@ func (network *Network) journeyCompleteHandler(client mqtt.Client, msg mqtt.Mess
 		return
 	}
 
+	network.recordMessageSeen()
 	network.journeyCompleteInbox <- completion
 }
 
@@ -229,6 +237,7 @@ func (network *Network) newspaperHandler(client mqtt.Client, msg mqtt.Message) {
 		logrus.Infof("newspaperHandler: invalid status JSON: %v", err)
 		return
 	}
+	network.recordMessageSeen()
 	network.newspaperInbox <- NewspaperEvent{
 		From:       from,
 		Status:     status,

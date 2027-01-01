@@ -137,6 +137,7 @@ func (network *Network) httpGossipZineHandler(w http.ResponseWriter, r *http.Req
 	}
 
 	// Merge their events into our ledger
+	network.recordMessageSeen()
 	added, _ := network.MergeSyncEventsWithVerification(theirZine.Events)
 	if added > 0 && network.logService != nil {
 		network.logService.BatchGossipMerge(theirZine.From, added)
@@ -212,6 +213,7 @@ func (network *Network) httpDMHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Add to local ledger (with personality filtering for social events)
+	network.recordMessageSeen()
 	added := false
 	if event.Service == ServiceSocial {
 		added = network.local.SyncLedger.AddSocialEventFiltered(event, network.local.Me.Status.Personality)
